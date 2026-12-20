@@ -55,6 +55,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .item .m b{color:var(--ink)}
 .item .w{color:var(--warn)}
 .rm{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;padding:4px 8px}
+.lnk{border:1px solid var(--acc);background:transparent;color:var(--acc);font:inherit;font-size:13px;font-weight:500;border-radius:7px;padding:3px 10px;margin-top:5px;cursor:pointer}
 #msg{font-size:14px;color:var(--warn);margin:8px 0}
 .hide{display:none!important}
 </style>
@@ -118,6 +119,15 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <button class="btn hide" id="gal" style="margin-top:12px">সব ছবি ডাউনলোড করুন</button>
 <button class="btn alt hide" id="zip">সব ছবি ZIP হিসেবে ডাউনলোড করুন</button>
 </main>
+<div id="ed" class="hide" style="position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px))">
+ <div style="max-width:420px;margin:0 auto">
+  <p class="note" style="margin:0 0 8px">আঙুল দিয়ে ছবি টেনে সরান, স্লাইডারে বড়/ছোট করুন। মাথা থেকে থুতনি পর্যন্ত মুখ ডিম্বাকার দাগের ভেতরে রাখুন।</p>
+  <canvas id="edc" style="width:100%;touch-action:none;border-radius:8px;background:#888;display:block"></canvas>
+  <label for="edz">জুম (বড়/ছোট)</label><input type="range" id="edz" min="1" max="4" step="0.02" value="1">
+  <div class="row" style="margin-top:12px"><div><button class="btn alt" id="edr" style="margin:0">অটো করুন</button></div><div><button class="btn" id="edok">ঠিক আছে</button></div></div>
+  <button class="btn alt" id="edx">বাতিল</button>
+ </div>
+</div>
 <div id="ov" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:9"><img id="ovi" alt="" style="max-width:96%;max-height:92%;background:#fff"></div>
 
 <script>
@@ -168,7 +178,9 @@ function render(){
       m.append(' · '+it.w+'×'+it.h+' px');
       if(it.warn){const w=document.createElement('div');w.className='w';w.textContent=it.warn;m.append(w);}
     } else m.textContent=it.status||('মূল সাইজ '+kb(it.size));
-    t.append(n,m); d.append(img,t);
+    t.append(n,m);
+    if(mode==='passport'&&!busy){const eb=document.createElement('button');eb.className='lnk';eb.textContent=it.adj?'কাটা আবার ঠিক করুন':'কাটা ঠিক করুন';eb.onclick=()=>openEd(it);t.append(eb);}
+    d.append(img,t);
     if(it.blob){
       const b=document.createElement('button'); b.className='btn sm'; b.textContent='ডাউনলোড';
       b.onclick=()=>save(it); d.append(b);
@@ -297,6 +309,7 @@ function cropRect(bw,bh,pw,ph,face){
     left=Math.max(0,Math.min(bw-cw,left)); top=Math.max(0,Math.min(bh-ch,top));
     return {sx:left,sy:top,sw:cw,sh:ch};
   }
+  if(bh/bw>1.3){const cw=Math.min(bw,bh*0.28*ar);return {sx:(bw-cw)/2,sy:bh*0.078,sw:cw,sh:cw/ar};}
   const ch=Math.min(bh,bw/ar),cw=ch*ar;
   return {sx:(bw-cw)/2,sy:(bh-ch)*0.2,sw:cw,sh:ch};
 }
@@ -317,45 +330,105 @@ function resample(src,r,pw,ph){
 $('#clr').onclick=()=>{items.forEach(i=>{URL.revokeObjectURL(i.thumb);if(i.url)URL.revokeObjectURL(i.url);});items=[];$('#msg').textContent='';render();};
 $('#ov').onclick=()=>{$('#ov').classList.add('hide');$('#ovi').removeAttribute('src');};
 
+function adjToRect(a,bw,bh,ar){
+  const ch=Math.min(bh,bw/ar)/a.z,cw=ch*ar;
+  return {sx:Math.max(0,Math.min(bw-cw,a.x-cw/2)),sy:Math.max(0,Math.min(bh-ch,a.y-ch/2)),sw:cw,sh:ch};
+}
+function rectToAdj(r,bw,bh,ar){return {x:r.sx+r.sw/2,y:r.sy+r.sh/2,z:Math.max(1,Math.min(bh,bw/ar)/r.sh)};}
+function panAdj(a,fx,fy,bw,bh,ar){const r=adjToRect(a,bw,bh,ar);return rectToAdj(adjToRect({x:a.x+fx*r.sw,y:a.y+fy*r.sh,z:a.z},bw,bh,ar),bw,bh,ar);}
+function zoomAdj(a,z,bw,bh,ar){const r=adjToRect(a,bw,bh,ar);return rectToAdj(adjToRect({x:r.sx+r.sw/2,y:r.sy+r.sh/2,z},bw,bh,ar),bw,bh,ar);}
+
+function getCfg(){
+  const [pw,ph]=$('#psize').value.split('x').map(Number);
+  return {minB:(+$('#minKb').value||250)*1024,maxB:(+$('#maxKb').value||300)*1024,pw,ph,pmax:(+$('#pmax').value||0)*1024,hasFD:'FaceDetector' in window};
+}
+async function procOne(it,g){
+  let bmp=null;
+  try{
+    bmp=await loadBmp(it.file);
+    const bw=W(bmp), bh=H(bmp);
+    let res;
+    if(mode==='compress'){
+      res=await fit((x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bmp,0,0,w,h);},bw,bh,g.minB,g.maxB,true);
+      it.warn=res.over?'সর্বনিম্ন কোয়ালিটিতেও সাইজ সীমার বেশি থেকে গেছে।':res.scale<1?'সীমায় আনতে রেজুলেশন সামান্য কমাতে হয়েছে।':res.small?'মূল ছবিতে এর বেশি ডিটেইল নেই, তাই সাইজ সর্বনিম্ন সীমার নিচে।':'';
+    } else {
+      let r,face=null;
+      if(it.adj) r=adjToRect(it.adj,bw,bh,g.pw/g.ph);
+      else {face=g.hasFD?await findFace(bmp):null; r=cropRect(bw,bh,g.pw,g.ph,face);}
+      const c=resample(bmp,r,g.pw,g.ph);
+      const x=c.getContext('2d');
+      if($('#autoOn').checked){enhance(x,g.pw,g.ph);sharpen(x,g.pw,g.ph,0.35);}
+      if($('#bgOn').checked)replaceBg(x,g.pw,g.ph,bgColor,+$('#tol').value);
+      res=await fit(cx=>cx.drawImage(c,0,0),g.pw,g.ph,0,g.pmax||Infinity,false);
+      it.warn=res.over?'নির্দিষ্ট KB সীমায় আনা যায়নি।':(!it.adj&&g.hasFD&&!face?'মুখ শনাক্ত হয়নি, "কাটা ঠিক করুন" চেপে নিজে ঠিক করে নিন।':(!it.adj&&!g.hasFD?'কাটা ঠিক না লাগলে "কাটা ঠিক করুন" চাপুন।':''));
+    }
+    it.blob=res.blob; it.w=res.w; it.h=res.h;
+    it.url=URL.createObjectURL(res.blob);
+    it.out=it.name.replace(/\.[^.]+$/,'')+(mode==='compress'?'_small':'_passport')+'.jpg';
+    it.status='';
+  }catch(e){it.status='এই ছবিটি খোলা যায়নি।';}
+  finally{if(bmp&&bmp.close)bmp.close();}
+}
 async function run(){
   if(busy)return; busy=true; $('#msg').textContent='';
   items.forEach(i=>{if(i.url)URL.revokeObjectURL(i.url);i.url=null;i.blob=null;i.status='';i.warn='';});
-  const minB=(+$('#minKb').value||250)*1024, maxB=(+$('#maxKb').value||300)*1024;
-  if(mode==='compress'&&minB>maxB){$('#msg').textContent='সর্বনিম্ন সাইজ সর্বোচ্চের চেয়ে বেশি হতে পারে না।';busy=false;render();return;}
-  const [pw,ph]=$('#psize').value.split('x').map(Number);
-  const pmax=(+$('#pmax').value||0)*1024;
-  const hasFD='FaceDetector' in window;
+  const g=getCfg();
+  if(mode==='compress'&&g.minB>g.maxB){$('#msg').textContent='সর্বনিম্ন সাইজ সর্বোচ্চের চেয়ে বেশি হতে পারে না।';busy=false;render();return;}
   for(let k=0;k<items.length;k++){
-    const it=items[k];
-    it.status='প্রসেস হচ্ছে… ('+(k+1)+'/'+items.length+')'; render();
-    let bmp=null;
-    try{
-      bmp=await loadBmp(it.file);
-      const bw=W(bmp), bh=H(bmp);
-      let res;
-      if(mode==='compress'){
-        res=await fit((x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bmp,0,0,w,h);},bw,bh,minB,maxB,true);
-        it.warn=res.over?'সর্বনিম্ন কোয়ালিটিতেও সাইজ সীমার বেশি থেকে গেছে।':res.scale<1?'সীমায় আনতে রেজুলেশন সামান্য কমাতে হয়েছে।':res.small?'মূল ছবিতে এর বেশি ডিটেইল নেই, তাই সাইজ সর্বনিম্ন সীমার নিচে।':'';
-      } else {
-        const face=hasFD?await findFace(bmp):null;
-        const c=resample(bmp,cropRect(bw,bh,pw,ph,face),pw,ph);
-        const x=c.getContext('2d');
-        if($('#autoOn').checked){enhance(x,pw,ph);sharpen(x,pw,ph,0.35);}
-        if($('#bgOn').checked)replaceBg(x,pw,ph,bgColor,+$('#tol').value);
-        res=await fit(cx=>cx.drawImage(c,0,0),pw,ph,0,pmax||Infinity,false);
-        it.warn=res.over?'নির্দিষ্ট KB সীমায় আনা যায়নি।':(hasFD&&!face?'মুখ শনাক্ত হয়নি, তাই ছবি মাঝ বরাবর কাটা হয়েছে।':'');
-      }
-      it.blob=res.blob; it.w=res.w; it.h=res.h;
-      it.url=URL.createObjectURL(res.blob);
-      it.out=it.name.replace(/\.[^.]+$/,'')+(mode==='compress'?'_small':'_passport')+'.jpg';
-    }catch(e){it.status='এই ছবিটি খোলা যায়নি।';}
-    finally{if(bmp&&bmp.close)bmp.close();}
-    render();
+    items[k].status='প্রসেস হচ্ছে… ('+(k+1)+'/'+items.length+')'; render();
+    await procOne(items[k],g); render();
   }
   busy=false; render();
   if(items.some(i=>i.blob))$('#msg').textContent='হয়ে গেছে। ছবিতে চাপ দিলে বড় করে দেখতে পারবেন।';
 }
 $('#go').onclick=run;
+
+/* ---- কাটা ঠিক করার এডিটর ---- */
+let E=null,drag=null;
+async function openEd(it){
+  if(busy)return;
+  const g=getCfg(),ar=g.pw/g.ph;
+  $('#ed').classList.remove('hide');
+  try{
+    const bmp=await loadBmp(it.file),bw=W(bmp),bh=H(bmp),k=Math.min(1,1400/Math.max(bw,bh));
+    const pv=document.createElement('canvas');pv.width=Math.round(bw*k);pv.height=Math.round(bh*k);
+    pv.getContext('2d').drawImage(bmp,0,0,pv.width,pv.height);
+    let adj=it.adj;
+    if(!adj){const face=g.hasFD?await findFace(bmp):null;adj=rectToAdj(cropRect(bw,bh,g.pw,g.ph,face),bw,bh,ar);}
+    if(bmp.close)bmp.close();
+    E={it,pv,k,bw,bh,ar,adj};
+    const c=$('#edc');c.width=360;c.height=Math.round(360/ar);
+    $('#edz').value=adj.z;drawEd();
+  }catch(e){closeEd();$('#msg').textContent='ছবিটি খোলা যায়নি।';}
+}
+function drawEd(){
+  const {pv,k,bw,bh,ar,adj}=E,c=$('#edc'),x=c.getContext('2d'),r=adjToRect(adj,bw,bh,ar);
+  x.setLineDash([]);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  x.drawImage(pv,r.sx*k,r.sy*k,r.sw*k,r.sh*k,0,0,c.width,c.height);
+  x.lineWidth=2;x.setLineDash([8,6]);
+  x.strokeStyle='rgba(255,255,255,.95)';x.beginPath();x.ellipse(c.width/2,c.height*0.47,c.width*0.30,c.height*0.37,0,0,Math.PI*2);x.stroke();
+  x.strokeStyle='rgba(0,0,0,.55)';x.lineDashOffset=7;x.stroke();x.lineDashOffset=0;x.setLineDash([]);
+}
+function closeEd(){E=null;drag=null;$('#ed').classList.add('hide');}
+async function redo(it){
+  if(!it.blob)return;
+  if(it.url)URL.revokeObjectURL(it.url);
+  it.blob=null;it.url=null;it.status='প্রসেস হচ্ছে…';busy=true;render();
+  await procOne(it,getCfg());busy=false;render();
+}
+const edc=$('#edc');
+edc.addEventListener('pointerdown',e=>{if(!E)return;drag={x:e.clientX,y:e.clientY};edc.setPointerCapture(e.pointerId);});
+edc.addEventListener('pointermove',e=>{
+  if(!drag||!E)return;
+  const f=edc.width/edc.clientWidth;
+  E.adj=panAdj(E.adj,-(e.clientX-drag.x)*f/edc.width,-(e.clientY-drag.y)*f/edc.height,E.bw,E.bh,E.ar);
+  drag={x:e.clientX,y:e.clientY};drawEd();
+});
+['pointerup','pointercancel'].forEach(t=>edc.addEventListener(t,()=>{drag=null;}));
+$('#edz').oninput=e=>{if(E){E.adj=zoomAdj(E.adj,+e.target.value,E.bw,E.bh,E.ar);drawEd();}};
+$('#edx').onclick=closeEd;
+$('#edok').onclick=()=>{if(!E)return;const it=E.it;it.adj=E.adj;closeEd();redo(it);render();};
+$('#edr').onclick=()=>{if(!E)return;const it=E.it;it.adj=null;closeEd();redo(it);render();};
 
 function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
 function notify(){$('#msg').textContent='ডাউনলোড হয়েছে। ছবি গ্যালারির Downloads অ্যালবামে (বা ফাইলস অ্যাপের Downloads ফোল্ডারে) পাবেন।';}
