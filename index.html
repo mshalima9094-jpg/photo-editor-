@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>ছবি ছোট করুন ও পাসপোর্ট ফটো</title>
+<meta name="claude:search" content="ফোন বা ব্রাউজারে চলা ছবির টুল। একসাথে অনেক ছবি বেছে প্রতিটির ফাইল সাইজ ২৫০–৩০০ KB-এর মধ্যে আনা যায়, পিক্সেল রেজুলেশন অপরিবর্তিত থাকে। আরেকটি অপশনে ছবির ব্যাকগ্রাউন্ডের রং বদলে পাসপোর্ট সাইজে কেটে নেওয়া যায়। ইমেজ কমপ্রেসর, পাসপোর্ট ফটো মেকার।">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b6e5a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f2f1;--card:#fff;--ink:#16231f;--mute:#5b6a65;--line:#d3dbd8;--acc:#0b6e5a;--acc-ink:#fff;--soft:#e3efeb;--warn:#8a5a00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1614;--card:#18221f;--ink:#e8efec;--mute:#9aa9a3;--line:#2a3833;--acc:#3fbf9f;--acc-ink:#04130e;--soft:#1d2d28;--warn:#e0b45a}}
+:root[data-theme="dark"]{--bg:#0f1614;--card:#18221f;--ink:#e8efec;--mute:#9aa9a3;--line:#2a3833;--acc:#3fbf9f;--acc-ink:#04130e;--soft:#1d2d28;--warn:#e0b45a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;font-size:16px;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;margin:4px 0 2px;font-weight:700}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+.tabs{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:500;padding:9px 6px;border-radius:8px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--card);box-shadow:0 0 0 1px var(--line);font-weight:700;color:var(--acc)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+label:first-child{margin-top:0}
+.row{display:flex;gap:10px;align-items:end}
+.row>div{flex:1}
+input[type=number],select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:0}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw button[aria-pressed="true"]{outline:3px solid var(--acc);outline-offset:2px}
+.sw input[type=color]{width:42px;height:38px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+.pick{display:block;text-align:center;border:2px dashed var(--acc);border-radius:10px;padding:22px 10px;cursor:pointer;color:var(--acc);font-weight:700;background:var(--card);margin-bottom:12px}
+.pick small{display:block;font-weight:400;color:var(--mute)}
+.pick input{display:none}
+.btn{width:100%;border:0;background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:700;padding:13px;border-radius:10px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.alt{background:transparent;color:var(--acc);border:1.5px solid var(--acc);margin-top:8px}
+.btn.sm{width:auto;padding:7px 14px;font-size:14px}
+.item{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;align-items:center}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:6px;background:var(--soft);flex:none}
+.item .t{flex:1;min-width:0}
+.item .n{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m{font-size:13px;color:var(--mute)}
+.item .m b{color:var(--ink)}
+.item .w{color:var(--warn)}
+.rm{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;padding:4px 8px}
+#msg{font-size:14px;color:var(--warn);margin:8px 0}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div id="inst" class="panel hide" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span id="instTxt">ফোনে অ্যাপ হিসেবে রাখুন</span><button class="btn sm" id="instBtn" style="width:auto">অ্যাপ ইনস্টল করুন</button></div>
+<h1>ছবি ছোট করুন ও পাসপোর্ট ফটো</h1>
+<p class="sub">ছবি আপনার ফোন/ব্রাউজারেই প্রসেস হয়, কোথাও আপলোড হয় না।</p>
+
+<div class="tabs">
+  <button id="tabC" aria-pressed="true">সাইজ কমান (KB)</button>
+  <button id="tabP" aria-pressed="false">পাসপোর্ট ফটো</button>
+</div>
+
+<label class="pick">ছবি বেছে নিন (একসাথে ১৫–২০টা পর্যন্ত)
+  <small>এখানে চাপুন</small>
+  <input id="file" type="file" accept="image/*" multiple>
+</label>
+
+<section class="panel" id="setC">
+  <div class="row">
+    <div><label for="minKb">সর্বনিম্ন (KB)</label><input id="minKb" type="number" value="250" min="10"></div>
+    <div><label for="maxKb">সর্বোচ্চ (KB)</label><input id="maxKb" type="number" value="300" min="20"></div>
+  </div>
+  <p class="note">ছবির পিক্সেল রেজুলেশন (দৈর্ঘ্য × প্রস্থ) একই থাকবে, শুধু কোয়ালিটি ঠিক করে সাইজ রেঞ্জে আনা হবে। রেজাল্ট JPG হবে।</p>
+</section>
+
+<section class="panel hide" id="setP">
+  <label for="psize">পাসপোর্ট সাইজ</label>
+  <select id="psize">
+    <option value="413x531">৩৫ × ৪৫ মিমি (৪১৩×৫৩১ px)</option>
+    <option value="472x591">৪০ × ৫০ মিমি (৪৭২×৫৯১ px)</option>
+    <option value="390x567">৩৩ × ৪৮ মিমি (৩৯০×৫৬৭ px)</option>
+    <option value="600x600">২ × ২ ইঞ্চি (৬০০×৬০০ px)</option>
+  </select>
+  <label class="chk" style="margin-top:14px"><input type="checkbox" id="bgOn" checked> ব্যাকগ্রাউন্ড বদলান</label>
+  <div id="bgBox">
+    <label>নতুন ব্যাকগ্রাউন্ডের রং</label>
+    <div class="sw" id="sw">
+      <button style="background:#ffffff" data-c="#ffffff" aria-pressed="true" aria-label="সাদা"></button>
+      <button style="background:#b9d6f2" data-c="#b9d6f2" aria-pressed="false" aria-label="হালকা নীল"></button>
+      <button style="background:#d9e8f7" data-c="#d9e8f7" aria-pressed="false" aria-label="আকাশি"></button>
+      <input type="color" id="cust" value="#ffffff" aria-label="নিজের পছন্দের রং">
+    </div>
+    <label for="tol">ব্যাকগ্রাউন্ড ধরার মাত্রা: <span id="tolv">45</span></label>
+    <input type="range" id="tol" min="10" max="120" value="45">
+    <p class="note">সমান রঙের দেয়াল বা পর্দার সামনে তোলা ছবিতে ভালো কাজ করে। পুরনো ব্যাকগ্রাউন্ড থেকে গেলে মাত্রা বাড়ান, মাথা বা জামার অংশ কেটে গেলে কমান। সাদা জামা সাদা দেয়ালের সামনে হলে ভুল হতে পারে।</p>
+  </div>
+  <label class="chk" style="margin-top:14px"><input type="checkbox" id="autoOn" checked> হালকা অটো-এডিট (আলো, কনট্রাস্ট, শার্পনেস)</label>
+  <p class="note">চেহারার গঠন, ত্বক বা রং বদলানো হয় না। ফোন মুখ চিনতে পারলে মুখ ফ্রেমের মাঝখানে ও সঠিক মাপে বসানো হয়।</p>
+  <label for="pmax">ফাইল সাইজ সর্বোচ্চ (KB, ঐচ্ছিক)</label>
+  <input id="pmax" type="number" min="10" placeholder="ফাঁকা রাখলে সীমা নেই">
+  <p class="note">ছবি মাঝ বরাবর ও মাথার দিক ধরে কাটা হয়, তাই মুখ ছবির মাঝখানে থাকা ছবি দিন।</p>
+</section>
+
+<button class="btn" id="go" disabled>শুরু করুন</button>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+<button class="btn alt hide" id="clr">সব মুছে নতুন করে শুরু করুন</button>
+<button class="btn hide" id="gal" style="margin-top:12px">সব ছবি ডাউনলোড করুন</button>
+<button class="btn alt hide" id="zip">সব ছবি ZIP হিসেবে ডাউনলোড করুন</button>
+</main>
+<div id="ov" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:9"><img id="ovi" alt="" style="max-width:96%;max-height:92%;background:#fff"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let mode='compress', items=[], busy=false, bgColor='#ffffff', uid=0;
+const kb=b=>b>=1048576?(b/1048576).toFixed(2)+' MB':Math.round(b/1024)+' KB';
+const enc=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+
+function setMode(m){
+  mode=m;
+  $('#tabC').setAttribute('aria-pressed',m==='compress');
+  $('#tabP').setAttribute('aria-pressed',m==='passport');
+  $('#setC').classList.toggle('hide',m!=='compress');
+  $('#setP').classList.toggle('hide',m!=='passport');
+  items.forEach(i=>{if(i.url)URL.revokeObjectURL(i.url);i.url=null;i.blob=null;i.status='';i.warn='';});
+  render();
+}
+$('#tabC').onclick=()=>setMode('compress');
+$('#tabP').onclick=()=>setMode('passport');
+$('#bgOn').onchange=e=>$('#bgBox').classList.toggle('hide',!e.target.checked);
+$('#tol').oninput=e=>$('#tolv').textContent=e.target.value;
+$('#sw').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  document.querySelectorAll('#sw button').forEach(x=>x.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed','true'); bgColor=b.dataset.c;
+});
+$('#cust').oninput=e=>{document.querySelectorAll('#sw button').forEach(x=>x.setAttribute('aria-pressed','false'));bgColor=e.target.value;};
+
+$('#file').onchange=e=>{
+  for(const f of e.target.files){
+    if(!f.type.startsWith('image/'))continue;
+    items.push({id:++uid,file:f,name:f.name,size:f.size,thumb:URL.createObjectURL(f),blob:null,status:''});
+  }
+  e.target.value=''; render();
+};
+
+function render(){
+  const L=$('#list'); L.textContent='';
+  items.forEach(it=>{
+    const d=document.createElement('div'); d.className='item';
+    const img=document.createElement('img'); img.src=it.blob?it.url:it.thumb; img.alt=''; img.decoding='async';
+    if(it.blob){img.style.cursor='zoom-in';img.onclick=()=>{$('#ovi').src=it.url;$('#ov').classList.remove('hide');};}
+    const t=document.createElement('div'); t.className='t';
+    const n=document.createElement('div'); n.className='n'; n.textContent=it.name;
+    const m=document.createElement('div'); m.className='m';
+    if(it.blob){
+      m.innerHTML='<b></b>'; m.firstChild.textContent=kb(it.size)+' → '+kb(it.blob.size);
+      m.append(' · '+it.w+'×'+it.h+' px');
+      if(it.warn){const w=document.createElement('div');w.className='w';w.textContent=it.warn;m.append(w);}
+    } else m.textContent=it.status||('মূল সাইজ '+kb(it.size));
+    t.append(n,m); d.append(img,t);
+    if(it.blob){
+      const b=document.createElement('button'); b.className='btn sm'; b.textContent='ডাউনলোড';
+      b.onclick=()=>save(it); d.append(b);
+    } else {
+      const x=document.createElement('button'); x.className='rm'; x.textContent='×'; x.setAttribute('aria-label','বাদ দিন');
+      x.onclick=()=>{items=items.filter(i=>i.id!==it.id);render();}; d.append(x);
+    }
+    L.append(d);
+  });
+  $('#go').disabled=busy||!items.length;
+  $('#zip').classList.toggle('hide',!items.some(i=>i.blob));$('#clr').classList.toggle('hide',!items.length||busy);$('#gal').classList.toggle('hide',!items.some(i=>i.blob));
+}
+
+async function loadBmp(f){
+  try{return await createImageBitmap(f);}catch(e){
+    return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f);});
+  }
+}
+const W=b=>b.width||b.naturalWidth, H=b=>b.height||b.naturalHeight;
+
+async function fit(draw,w0,h0,minB,maxB,allowScale){
+  let scale=1;
+  for(let guard=0;guard<30;guard++){
+    const w=Math.max(1,Math.round(w0*scale)),h=Math.max(1,Math.round(h0*scale));
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    const x=c.getContext('2d');
+    if(!x){scale*=0.75;continue;}
+    draw(x,w,h);
+    const top=await enc(c,0.97);
+    if(!top){scale*=0.75;continue;}
+    if(top.size<=maxB) return {blob:top,w,h,scale,small:top.size<minB};
+    let lo=0.05,hi=0.97,best=null;
+    for(let k=0;k<12;k++){
+      const q=(lo+hi)/2,b=await enc(c,q);
+      if(!b)break;
+      if(b.size>maxB)hi=q; else {best=b; if(b.size>=minB)break; lo=q;}
+    }
+    if(best) return {blob:best,w,h,scale,small:best.size<minB};
+    if(!allowScale||scale<0.35){const b=await enc(c,0.05);return {blob:b,w,h,scale,small:false,over:true};}
+    scale*=0.93;
+  }
+  throw new Error('fit');
+}
+
+function replaceBg(ctx,w,h,hex,tol){
+  const img=ctx.getImageData(0,0,w,h),d=img.data,N=w*h;
+  let r=0,g=0,b=0,n=0;
+  const add=(x,y)=>{const p=(y*w+x)*4;r+=d[p];g+=d[p+1];b+=d[p+2];n++;};
+  for(let x=0;x<w;x++)for(let y=0;y<3;y++)add(x,y);
+  for(let y=0;y<h*0.5;y++)for(let x=0;x<3;x++){add(x,y);add(w-1-x,y);}
+  r/=n;g/=n;b/=n;
+  const t2=tol*tol;
+  const close=i=>{const p=i*4,a=d[p]-r,c=d[p+1]-g,e=d[p+2]-b;return a*a+c*c+e*e<=t2;};
+  const mask=new Uint8Array(N),st=new Int32Array(N);let sp=0;
+  const seed=i=>{if(!mask[i]&&close(i)){mask[i]=1;st[sp++]=i;}};
+  for(let x=0;x<w;x++)seed(x);
+  for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1);}
+  while(sp){
+    const i=st[--sp],x=i%w,y=(i/w)|0;
+    if(x>0)seed(i-1); if(x<w-1)seed(i+1); if(y>0)seed(i-w); if(y<h-1)seed(i+w);
+  }
+  const g1=new Uint8Array(mask);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!mask[i]&&(mask[i-1]||mask[i+1]||mask[i-w]||mask[i+w]))g1[i]=1;}
+  let m=Float32Array.from(g1);
+  for(let pass=0;pass<2;pass++){
+    const o=new Float32Array(N);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      let s=0,c=0;
+      for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;
+        for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;s+=m[yy*w+xx];c++;}}
+      o[y*w+x]=s/c;
+    }
+    m=o;
+  }
+  const nr=parseInt(hex.slice(1,3),16),ng=parseInt(hex.slice(3,5),16),nb=parseInt(hex.slice(5,7),16);
+  for(let i=0;i<N;i++){const a=m[i],p=i*4;
+    d[p]=d[p]*(1-a)+nr*a; d[p+1]=d[p+1]*(1-a)+ng*a; d[p+2]=d[p+2]*(1-a)+nb*a;}
+  ctx.putImageData(img,0,0);
+}
+
+function enhance(ctx,w,h){
+  const img=ctx.getImageData(0,0,w,h),d=img.data;
+  const hist=new Uint32Array(256);let n=0;
+  const x0=Math.floor(w*.2),x1=Math.floor(w*.8),y0=Math.floor(h*.2),y1=Math.floor(h*.8);
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=(y*w+x)*4;hist[(0.299*d[p]+0.587*d[p+1]+0.114*d[p+2])|0]++;n++;}
+  if(!n)return;
+  let c=0,lo=0,hi=255;
+  for(let i=0;i<256;i++){c+=hist[i];if(c>=n*0.005){lo=i;break;}}
+  c=0;for(let i=255;i>=0;i--){c+=hist[i];if(c>=n*0.005){hi=i;break;}}
+  lo=Math.min(lo,40);hi=Math.max(hi,150);
+  const span=hi-lo;
+  let sum=0;for(let i=0;i<256;i++)sum+=hist[i]*Math.min(1,Math.max(0,(i-lo)/span));
+  const mean=Math.max(0.05,Math.min(0.95,sum/n));
+  const gamma=Math.max(0.75,Math.min(1.2,Math.log(0.46)/Math.log(mean)));
+  const lut=new Uint8Array(256);
+  for(let i=0;i<256;i++){const v=Math.pow(Math.min(1,Math.max(0,(i-lo)/span)),gamma);lut[i]=Math.round(i*0.25+v*255*0.75);}
+  for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]];}
+  ctx.putImageData(img,0,0);
+}
+function sharpen(ctx,w,h,amt){
+  const img=ctx.getImageData(0,0,w,h),d=img.data,src=new Uint8ClampedArray(d);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    const p=(y*w+x)*4;
+    for(let k=0;k<3;k++){
+      const bl=(src[p+k]*4+src[p-4+k]+src[p+4+k]+src[p-w*4+k]+src[p+w*4+k])/8;
+      d[p+k]=src[p+k]+(src[p+k]-bl)*amt;
+    }
+  }
+  ctx.putImageData(img,0,0);
+}
+async function findFace(bmp){
+  try{
+    const fd=new FaceDetector({fastMode:true,maxDetectedFaces:3});
+    const fs=await fd.detect(bmp);
+    if(!fs.length)return null;
+    fs.sort((a,b)=>b.boundingBox.width*b.boundingBox.height-a.boundingBox.width*a.boundingBox.height);
+    return fs[0].boundingBox;
+  }catch(e){return null;}
+}
+function cropRect(bw,bh,pw,ph,face){
+  const ar=pw/ph;
+  if(face&&face.height>0){
+    let ch=face.height/0.46,cw=ch*ar;
+    if(ch>bh){ch=bh;cw=ch*ar;} if(cw>bw){cw=bw;ch=cw/ar;}
+    let left=face.x+face.width/2-cw/2,top=face.y+face.height/2-0.46*ch;
+    left=Math.max(0,Math.min(bw-cw,left)); top=Math.max(0,Math.min(bh-ch,top));
+    return {sx:left,sy:top,sw:cw,sh:ch};
+  }
+  const ch=Math.min(bh,bw/ar),cw=ch*ar;
+  return {sx:(bw-cw)/2,sy:(bh-ch)*0.2,sw:cw,sh:ch};
+}
+function resample(src,r,pw,ph){
+  let cur=src,sx=r.sx,sy=r.sy,sw=r.sw,sh=r.sh;
+  while(sw/2>=pw){
+    const tw=Math.max(pw,Math.round(sw/2)),th=Math.max(ph,Math.round(sh/2));
+    const t=document.createElement('canvas');t.width=tw;t.height=th;
+    const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(cur,sx,sy,sw,sh,0,0,tw,th);
+    cur=t;sx=0;sy=0;sw=tw;sh=th;
+  }
+  const c=document.createElement('canvas');c.width=pw;c.height=ph;
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,pw,ph);
+  x.drawImage(cur,sx,sy,sw,sh,0,0,pw,ph);
+  return c;
+}
+
+$('#clr').onclick=()=>{items.forEach(i=>{URL.revokeObjectURL(i.thumb);if(i.url)URL.revokeObjectURL(i.url);});items=[];$('#msg').textContent='';render();};
+$('#ov').onclick=()=>{$('#ov').classList.add('hide');$('#ovi').removeAttribute('src');};
+
+async function run(){
+  if(busy)return; busy=true; $('#msg').textContent='';
+  items.forEach(i=>{if(i.url)URL.revokeObjectURL(i.url);i.url=null;i.blob=null;i.status='';i.warn='';});
+  const minB=(+$('#minKb').value||250)*1024, maxB=(+$('#maxKb').value||300)*1024;
+  if(mode==='compress'&&minB>maxB){$('#msg').textContent='সর্বনিম্ন সাইজ সর্বোচ্চের চেয়ে বেশি হতে পারে না।';busy=false;render();return;}
+  const [pw,ph]=$('#psize').value.split('x').map(Number);
+  const pmax=(+$('#pmax').value||0)*1024;
+  const hasFD='FaceDetector' in window;
+  for(let k=0;k<items.length;k++){
+    const it=items[k];
+    it.status='প্রসেস হচ্ছে… ('+(k+1)+'/'+items.length+')'; render();
+    let bmp=null;
+    try{
+      bmp=await loadBmp(it.file);
+      const bw=W(bmp), bh=H(bmp);
+      let res;
+      if(mode==='compress'){
+        res=await fit((x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bmp,0,0,w,h);},bw,bh,minB,maxB,true);
+        it.warn=res.over?'সর্বনিম্ন কোয়ালিটিতেও সাইজ সীমার বেশি থেকে গেছে।':res.scale<1?'সীমায় আনতে রেজুলেশন সামান্য কমাতে হয়েছে।':res.small?'মূল ছবিতে এর বেশি ডিটেইল নেই, তাই সাইজ সর্বনিম্ন সীমার নিচে।':'';
+      } else {
+        const face=hasFD?await findFace(bmp):null;
+        const c=resample(bmp,cropRect(bw,bh,pw,ph,face),pw,ph);
+        const x=c.getContext('2d');
+        if($('#autoOn').checked){enhance(x,pw,ph);sharpen(x,pw,ph,0.35);}
+        if($('#bgOn').checked)replaceBg(x,pw,ph,bgColor,+$('#tol').value);
+        res=await fit(cx=>cx.drawImage(c,0,0),pw,ph,0,pmax||Infinity,false);
+        it.warn=res.over?'নির্দিষ্ট KB সীমায় আনা যায়নি।':(hasFD&&!face?'মুখ শনাক্ত হয়নি, তাই ছবি মাঝ বরাবর কাটা হয়েছে।':'');
+      }
+      it.blob=res.blob; it.w=res.w; it.h=res.h;
+      it.url=URL.createObjectURL(res.blob);
+      it.out=it.name.replace(/\.[^.]+$/,'')+(mode==='compress'?'_small':'_passport')+'.jpg';
+    }catch(e){it.status='এই ছবিটি খোলা যায়নি।';}
+    finally{if(bmp&&bmp.close)bmp.close();}
+    render();
+  }
+  busy=false; render();
+  if(items.some(i=>i.blob))$('#msg').textContent='হয়ে গেছে। ছবিতে চাপ দিলে বড় করে দেখতে পারবেন।';
+}
+$('#go').onclick=run;
+
+function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
+function notify(){$('#msg').textContent='ডাউনলোড হয়েছে। ছবি গ্যালারির Downloads অ্যালবামে (বা ফাইলস অ্যাপের Downloads ফোল্ডারে) পাবেন।';}
+function save(it){dlBlob(it.blob,it.out);notify();}
+$('#gal').onclick=()=>{items.filter(i=>i.blob).forEach((it,k)=>setTimeout(()=>dlBlob(it.blob,it.out),k*600));notify();};
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return (c^-1)>>>0;};
+async function makeZip(files){
+  const parts=[],cds=[],te=new TextEncoder();let off=0,cdSize=0;
+  for(const f of files){
+    const data=new Uint8Array(await f.blob.arrayBuffer()),nm=te.encode(f.name),c=crc(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,c,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,nm.length,true);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,c,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    parts.push(lh,nm,data);cds.push(ch,nm);
+    off+=30+nm.length+data.length;cdSize+=46+nm.length;
+  }
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cds,end],{type:'application/zip'});
+}
+$('#zip').onclick=async()=>{
+  const seen={},files=[];
+  items.filter(i=>i.blob).forEach(i=>{let n=i.out;if(seen[n]){n=n.replace('.jpg','_'+seen[n]+'.jpg');}seen[i.out]=(seen[i.out]||0)+1;files.push({name:n,blob:i.blob});});
+  dlBlob(await makeZip(files),mode==='compress'?'small_images.zip':'passport_photos.zip');
+};
+// PWA: install button + offline cache
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+let dip=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(!standalone)$('#inst').classList.remove('hide');});
+$('#instBtn').onclick=async()=>{
+  if(dip){dip.prompt();await dip.userChoice;dip=null;$('#inst').classList.add('hide');}
+  else alert('Safari-তে নিচের Share বাটন চেপে "Add to Home Screen" দিন।');
+};
+window.addEventListener('appinstalled',()=>$('#inst').classList.add('hide'));
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$('#inst').classList.remove('hide');$('#instTxt').textContent='Share বাটন চেপে "Add to Home Screen" দিন';$('#instBtn').classList.add('hide');}
+render();
+</script>
+</body>
+</html>
